@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Titan+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SCREEN 1: SIMPLE LANDING PAGE -->
+  <main id="landing-screen" class="screen screen--active" aria-label="Birthday Landing Page">
+    <div class="landing-bg" aria-hidden="true">
+      <div class="landing-stars"></div>
+      <div class="landing-orb landing-orb--1"></div>
+      <div class="landing-orb landing-orb--2"></div>
+      <div class="landing-orb landing-orb--3"></div>
+    </div>
+
+    <div class="landing-card">
+      <div class="landing-badge" aria-hidden="true">🎂 ✨ 🦕</div>
+      <h1 class="landing-title">Wait a second...</h1>
+      <p class="landing-subtitle">Is today a special day?</p>
+      <button id="birthday-btn" class="birthday-btn" type="button">
+        <span class="birthday-btn__glow" aria-hidden="true"></span>
+        <span class="birthday-btn__text">Click if it's your birthday</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: DANCING DINOSAUR SKELETON CELEBRATION -->
+  <section id="party-screen" class="screen" aria-label="Birthday Celebration" aria-hidden="true">
+    <!-- Background canvas: night sky, Bat-Signal unicorn light beams, back floating balloons -->
+    <canvas id="bg-canvas" class="stage-canvas stage-canvas--bg" aria-hidden="true"></canvas>
+
+    <!-- Main Celebration Stage -->
+    <div class="party-layout">
+      <!-- Top subtle utility controls -->
+      <div class="party-controls" role="toolbar" aria-label="Celebration controls">
+        <button id="mute-btn" class="control-pill" type="button" aria-label="Mute or unmute Happy Birthday music" title="Toggle music">
+          🔊 Music On
+        </button>
+        <button id="confetti-btn" class="control-pill" type="button" aria-label="Launch extra confetti explosion" title="Launch confetti">
+          🎉 Boom!
+        </button>
+        <button id="back-btn" class="control-pill" type="button" aria-label="Return to start screen" title="Back to start">
+          ↺ Replay
+        </button>
+      </div>
+
+      <!-- Center: The 4 Dancing Dinosaur Skeletons -->
+      <div class="dino-stage-wrapper">
+        <div class="dance-floor-glow" aria-hidden="true"></div>
+        <div id="dino-stage" class="dino-stage" role="img" aria-label="Four dinosaur skeletons dancing to Happy Birthday: a Triceratops, a Stegosaurus, a large Tyrannosaurus Rex wearing Harry Potter round glasses and a house scarf, and a Velociraptor">
+          <!-- Injected by dinos.js -->
+        </div>
+      </div>
+
+      <!-- Bottom: Bold Colourful Birthday Message -->
+      <div class="message-wrapper">
+        <h1 id="birthday-message" class="birthday-message" aria-label="Happy Birthday to You AGAIN!!!">
+          <!-- Colourful animated lettering injected by app.js, with clean fallback -->
+          Happy Birthday to You AGAIN!!!
+        </h1>
+      </div>
+    </div>
+
+    <!-- Foreground canvas: foreground floating balloons, colourful confetti explosions, and colourful lights flashing directly at the viewer -->
+    <canvas id="fg-canvas" class="stage-canvas stage-canvas--fg" aria-hidden="true"></canvas>
+
+    <!-- Viewer-facing light flash overlay -->
+    <div id="viewer-flash-layer" class="viewer-flash-layer" aria-hidden="true"></div>
+  </section>
+
+  <script src="audio.js"></script>
+  <script src="dinos.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
