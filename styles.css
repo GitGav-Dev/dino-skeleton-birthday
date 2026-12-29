@@ -275,12 +275,13 @@ body {
   width: 100%;
   max-width: 100vw;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: clamp(10px, 2vh, 20px) clamp(10px, 2.5vw, 28px) clamp(14px, 3vh, 30px);
+  padding: clamp(10px, 2vh, 20px) clamp(10px, 2.5vw, 28px) calc(clamp(14px, 3vh, 30px) + env(safe-area-inset-bottom, 0px));
 }
 
 .stage-canvas--fg {

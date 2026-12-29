@@ -68,20 +68,25 @@
   let elapsedSec = 0;
   let beatEnergy = 0;
   let noteOpen = 0;
+  let smoothSaxSwell = 0;
   let isPartyActive = false;
 
-  // Initialize Happy Birthday Web Audio synthesizer with live beat & note sync
+  // Initialize High-Fidelity Sultry Slow-Jam Happy Birthday audio with smooth groove sync
   const birthdayAudio = window.createBirthdayAudio({
     onBeat(isStrong, beatInLoop) {
       beatEnergy = isStrong ? 1.0 : 0.62;
       effects.triggerViewerLightFlash(isStrong);
-      // Extra celebration boom on big downbeats (bars 1, 5, and finale bar 8!)
+      // Extra celebration boom on big soulful phrases (bars 5 climax & finale bar 8!)
       if (beatInLoop === 15 || beatInLoop === 24) {
         effects.spawnConfettiExplosion();
+        effects.spawnSultryVibe(3);
       }
     },
     onNote(accent, isHighClimax) {
       noteOpen = accent ? 1.0 : 0.72;
+      if (accent || isHighClimax) {
+        effects.spawnSultryVibe(isHighClimax ? 2 : 1);
+      }
       if (isHighClimax) {
         effects.triggerViewerLightFlash(true);
       }
@@ -96,12 +101,16 @@
     lastTimestamp = timestamp;
     elapsedSec += dt;
 
-    // Smoothly decay beat & jaw-singing impulses
-    beatEnergy = Math.max(0, beatEnergy - dt * 3.8);
-    noteOpen = Math.max(0, noteOpen - dt * 4.5);
+    // Smoothly decay beat impulse & blend continuous sax swell for fluid seductive dancing!
+    beatEnergy = Math.max(0, beatEnergy - dt * 2.6);
+    noteOpen = Math.max(0, noteOpen - dt * 2.4);
 
-    // Update dancing dinosaur skeletons & background/foreground canvas effects
-    dinoDancer.update(elapsedSec, beatEnergy, noteOpen);
+    const groove = birthdayAudio.getGrooveState(elapsedSec);
+    const targetSwell = Math.max(groove.saxSwell, noteOpen * 0.85);
+    smoothSaxSwell += (targetSwell - smoothSaxSwell) * Math.min(1, dt * 8.5);
+
+    // Update seductively dancing dinosaur skeletons & background/foreground canvas effects
+    dinoDancer.update(elapsedSec, beatEnergy, smoothSaxSwell, groove.beatPos);
     effects.updateAndDraw(dt, elapsedSec, beatEnergy);
 
     rafId = window.requestAnimationFrame(animate);

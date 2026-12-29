@@ -109,8 +109,10 @@
     const confetti = [];
     const burstRings = [];
     const viewerLights = [];
+    const sultryVibes = []; // Floating glowing hearts & sax music notes rising from the slow-jam dinos!
 
     let nextAutoExplosion = 0.25;
+    let nextVibeTimer = 0.45;
     let screenFlashAlpha = 0;
     let screenFlashColor = 'rgba(255, 30, 150, 0.35)';
 
@@ -192,9 +194,10 @@
       } else {
         xNorm = 0.03 + Math.random() * 0.94;
       }
-      const scale = isForeground
+      const phoneFactor = width < 640 ? 0.72 : 1;
+      const scale = (isForeground
         ? 0.85 + Math.random() * 0.45
-        : 0.55 + Math.random() * 0.42;
+        : 0.55 + Math.random() * 0.42) * phoneFactor;
 
       return {
         xNorm,
@@ -255,6 +258,31 @@
       // Cap total confetti smoothly for rock-solid 60 FPS on mobile
       if (confetti.length > 720) {
         confetti.splice(0, confetti.length - 720);
+      }
+    }
+
+    // Spawn a cheeky floating glowing heart or sax musical note rising from the dinosaurs!
+    function spawnSultryVibe(count) {
+      const n = count || 1;
+      const symbols = ['♥', '♪', '♫', '♥', '✨'];
+      const colors = ['#FF3B9A', '#FF66C4', '#FFE600', '#FF1493', '#D946EF'];
+      for (let i = 0; i < n; i++) {
+        sultryVibes.push({
+          x: width * (0.14 + Math.random() * 0.72),
+          y: height * (0.56 + Math.random() * 0.16),
+          vy: 38 + Math.random() * 34,
+          swayAmp: 14 + Math.random() * 20,
+          swayPhase: Math.random() * Math.PI * 2,
+          size: (width < 640 ? 18 : 24) + Math.random() * 14,
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.95,
+          life: 0,
+          maxLife: 2.3 + Math.random() * 1.1
+        });
+      }
+      if (sultryVibes.length > 36) {
+        sultryVibes.splice(0, sultryVibes.length - 36);
       }
     }
 
@@ -778,9 +806,42 @@
         fgCtx.restore();
       }
 
-      // Draw & decay colourful lights flashing directly at the viewer!
-      for (const lamp of viewerLights) {
-        lamp.intensity = Math.max(0.08, lamp.intensity - clampedDt * 2.5);
+      // Gentle floating hearts & saxophone notes rising from our seductive dinos!
+      nextVibeTimer -= clampedDt;
+      if (nextVibeTimer <= 0) {
+        spawnSultryVibe(1);
+        nextVibeTimer = 0.55 + Math.random() * 0.45;
+      }
+      for (let i = sultryVibes.length - 1; i >= 0; i--) {
+        const v = sultryVibes[i];
+        v.life += clampedDt;
+        if (v.life >= v.maxLife) {
+          sultryVibes.splice(i, 1);
+          continue;
+        }
+        v.y -= v.vy * clampedDt;
+        const progress = v.life / v.maxLife;
+        const fadeIn = Math.min(1, progress * 5);
+        const fadeOut = Math.max(0, 1 - Math.pow(progress, 1.8));
+        const vx = v.x + Math.sin(timeSec * 2.6 + v.swayPhase) * v.swayAmp;
+
+        fgCtx.save();
+        fgCtx.globalAlpha = fadeIn * fadeOut * 0.88;
+        fgCtx.font = `700 ${Math.round(v.size)}px "Fredoka", sans-serif`;
+        fgCtx.textAlign = 'center';
+        fgCtx.textBaseline = 'middle';
+        fgCtx.shadowColor = v.color;
+        fgCtx.shadowBlur = 14;
+        fgCtx.fillStyle = v.color;
+        fgCtx.fillText(v.symbol, vx, v.y);
+        fgCtx.restore();
+      }
+
+      // Draw & decay colourful lights flashing directly at the viewer (velvety slow-jam sustain!)
+      for (let idx = 0; idx < viewerLights.length; idx++) {
+        const lamp = viewerLights[idx];
+        const idleTwinkle = 0.22 + 0.14 * Math.sin(timeSec * 2.8 + idx * 1.3);
+        lamp.intensity = Math.max(idleTwinkle, lamp.intensity - clampedDt * 1.35);
         drawViewerDirectLight(fgCtx, lamp, timeSec);
       }
 
@@ -797,6 +858,7 @@
       spawnConfettiExplosion(width * 0.22, height * 0.28, 85);
       spawnConfettiExplosion(width * 0.50, height * 0.20, 95);
       spawnConfettiExplosion(width * 0.78, height * 0.28, 85);
+      spawnSultryVibe(4);
       triggerViewerLightFlash(true);
     }
 
@@ -807,6 +869,7 @@
     return {
       updateAndDraw,
       spawnConfettiExplosion,
+      spawnSultryVibe,
       triggerViewerLightFlash,
       launchOpeningSalvo,
       resize
